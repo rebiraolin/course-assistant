@@ -1,0 +1,32 @@
+# Adds a test runner to a throwaway copy of the whole system. The copy has its
+# own project name, data and network, and publishes no ports, so it can run next
+# to your own system. Run it with: python tests/run.py integration
+name: course-assistant-integration
+
+services:
+  postgres: { ports: !reset [] }
+  qdrant: { ports: !reset [] }
+  redis: { ports: !reset [] }
+  auth: { ports: !reset [] }
+  retriever: { ports: !reset [] }
+  ingestion: { ports: !reset [] }
+  mcp-calendar: { ports: !reset [] }
+  mcp-course-files: { ports: !reset [] }
+  answer: { ports: !reset [] }
+  notification: { ports: !reset [] }
+  report: { ports: !reset [] }
+  web: { ports: !reset [] }
+
+  integration:
+    build: tests/integration
+    profiles: [test]
+    environment:
+      INTERNAL_KEY: ${INTERNAL_KEY}
+      INSTRUCTOR_EMAIL: ${INSTRUCTOR_EMAIL}
+      INSTRUCTOR_PASSWORD: ${INSTRUCTOR_PASSWORD}
+      EXPECTED_RETRIEVER: ${RETRIEVER_BACKEND}
+    volumes:
+      - ./contracts:/contracts:ro
+      - ./samples:/samples:ro
+    depends_on:
+      web: { condition: service_healthy }

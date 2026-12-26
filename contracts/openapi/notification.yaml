@@ -1,0 +1,67 @@
+openapi: 3.1.0
+info:
+  title: Notification
+  version: 1.0.0
+  description: In-app alerts created from events.
+servers: [{ url: "http://localhost:8005" }]
+security: [{ userToken: [] }]
+paths:
+  /notifications:
+    get:
+      operationId: listNotifications
+      summary: List my alerts
+      parameters:
+        - { name: unread_only, in: query, schema: { type: boolean, default: false } }
+      responses:
+        "200":
+          description: Newest first
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/Notification" } }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+  /notifications/{notification_id}/read:
+    put:
+      operationId: markAsRead
+      summary: Mark one of my alerts as read
+      parameters:
+        - { name: notification_id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "204": { description: Marked as read }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+components:
+  securitySchemes:
+    userToken: { type: http, scheme: bearer }
+  responses:
+    Unauthorized:
+      description: Missing or invalid credentials
+      content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+    Forbidden:
+      description: Your role may not do this
+      content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+    NotFound:
+      description: Not found
+      content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+    Invalid:
+      description: The input is not valid
+      content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+    Unavailable:
+      description: A component this one depends on is not responding
+      content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+  schemas:
+    Notification:
+      type: object
+      required: [id, title, message, read, created_at]
+      properties:
+        id: { type: string, format: uuid }
+        title: { type: string, examples: [New course material] }
+        message: { type: string, examples: [Chapter 3.pdf is ready to search] }
+        read: { type: boolean }
+        created_at: { type: string, format: date-time }
+    Error:
+      type: object
+      required: [detail]
+      properties:
+        detail: { description: "Text, or a list of validation problems" }

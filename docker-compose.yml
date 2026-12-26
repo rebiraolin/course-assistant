@@ -1,0 +1,257 @@
+# Reused storage components first, then our own services.
+# Ports are only published on this computer (127.0.0.1).
+name: course-assistant
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg17
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:?copy .env.example to .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?copy .env.example to .env}
+      POSTGRES_DB: ${POSTGRES_DB:?copy .env.example to .env}
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5434}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./infra/postgres/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      # -h 127.0.0.1 waits for the real server, not the temporary one used by init.sql
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  qdrant:
+    image: qdrant/qdrant:v1.15.4
+    ports:
+      - "127.0.0.1:${QDRANT_PORT:-6333}:6333"
+    volumes:
+      - qdrant_data:/qdrant/storage
+    healthcheck:
+      # The image has no curl, so we only check that the port is open
+      test: ["CMD", "bash", "-c", ":> /dev/tcp/127.0.0.1/6333"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - "127.0.0.1:${REDIS_PORT:-6379}:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  auth:
+    build:
+      context: services/auth
+      target: service
+      additional_contexts: { common: services/common }
+    restart: on-failure:5
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
+      INSTRUCTOR_EMAIL: ${INSTRUCTOR_EMAIL:?add it to .env, see .env.example}
+      INSTRUCTOR_PASSWORD: ${INSTRUCTOR_PASSWORD:?add it to .env, see .env.example}
+    ports:
+      - "127.0.0.1:8001:8001"
+    depends_on:
+      postgres: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8001/health')"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  retriever:
+    build: { context: services/retriever, target: service }
+    restart: on-failure:5
+    environment:
+      INTERNAL_KEY: ${INTERNAL_KEY:?copy .env.example to .env}
+      RETRIEVER_BACKEND: ${RETRIEVER_BACKEND:-qdrant}
+      QDRANT_URL: http://qdrant:6333
+      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
+    ports:
+      - "127.0.0.1:8003:8003"
+    depends_on:
+      qdrant: { condition: service_healthy }
+      postgres: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8003/health')"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  ingestion:
+    build:
+      context: services/ingestion
+      target: service
+      additional_contexts: { common: services/common }
+    restart: on-failure:5
+    environment:
+      AUTH_URL: http://auth:8001
+      REDIS_URL: redis://redis:6379
+      INTERNAL_KEY: ${INTERNAL_KEY:?copy .env.example to .env}
+      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
+      RETRIEVER_URL: http://retriever:8003
+    ports:
+      - "127.0.0.1:8002:8002"
+    depends_on:
+      auth: { condition: service_healthy }
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+      retriever: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8002/health')"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  mcp-calendar:
+    build: { context: services/mcp-servers/calendar, target: service }
+    restart: on-failure:5
+    environment:
+      TZ: Africa/Addis_Ababa
+    ports:
+      - "127.0.0.1:8011:8011"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8011/health')"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  mcp-course-files:
+    build: { context: services/mcp-servers/course-files, target: service }
+    restart: on-failure:5
+    environment:
+      INTERNAL_KEY: ${INTERNAL_KEY:?copy .env.example to .env}
+      INGESTION_URL: http://ingestion:8002
+    ports:
+      - "127.0.0.1:8012:8012"
+    depends_on:
+      ingestion: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8012/health')"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  answer:
+    build:
+      context: services/answer
+      target: service
+      additional_contexts: { common: services/common }
+    restart: on-failure:5
+    environment:
+      AUTH_URL: http://auth:8001
+      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
+      REDIS_URL: redis://redis:6379
+      INTERNAL_KEY: ${INTERNAL_KEY:?copy .env.example to .env}
+      RETRIEVER_URL: http://retriever:8003
+      LLM_PROVIDER: ${LLM_PROVIDER:-fake}
+      LLM_FALLBACK: ${LLM_FALLBACK:-}
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+      GROQ_MODEL: ${GROQ_MODEL:-}
+      MISTRAL_API_KEY: ${MISTRAL_API_KEY:-}
+      MISTRAL_MODEL: ${MISTRAL_MODEL:-}
+      # Ollama runs on your computer, outside Docker
+      OLLAMA_URL: ${OLLAMA_URL:-http://host.docker.internal:11434}
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-}
+      # To add a tool server, add its address here
+      MCP_SERVER_URLS: http://mcp-calendar:8011/mcp,http://mcp-course-files:8012/mcp
+      TZ: Africa/Addis_Ababa
+    extra_hosts:
+      - "host.docker.internal:host-gateway"  # needed on Linux
+    ports:
+      - "127.0.0.1:8004:8004"
+    depends_on:
+      auth: { condition: service_healthy }
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+      retriever: { condition: service_healthy }
+      mcp-calendar: { condition: service_healthy }
+      mcp-course-files: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8004/health')"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  notification:
+    build:
+      context: services/notification
+      target: service
+      additional_contexts: { common: services/common }
+    restart: on-failure:5
+    environment:
+      AUTH_URL: http://auth:8001
+      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
+      REDIS_URL: redis://redis:6379
+    ports:
+      - "127.0.0.1:8005:8005"
+    depends_on:
+      auth: { condition: service_healthy }
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8005/health')"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  report:
+    build:
+      context: services/report
+      target: service
+      additional_contexts: { common: services/common }
+    restart: on-failure:5
+    environment:
+      AUTH_URL: http://auth:8001
+      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
+      REDIS_URL: redis://redis:6379
+      # Decides where one day ends and the next starts in the report
+      REPORT_TIMEZONE: Africa/Addis_Ababa
+    ports:
+      - "127.0.0.1:8006:8006"
+    depends_on:
+      auth: { condition: service_healthy }
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8006/health')"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  web:
+    build: { context: web, target: service }
+    restart: on-failure:5
+    environment:
+      TZ: Africa/Addis_Ababa
+      AUTH_URL: http://auth:8001
+      NOTIFICATION_URL: http://notification:8005
+      REPORT_URL: http://report:8006
+      INGESTION_URL: http://ingestion:8002
+      ANSWER_URL: http://answer:8004
+    ports:
+      - "127.0.0.1:8501:8501"
+    depends_on:
+      auth: { condition: service_healthy }
+      ingestion: { condition: service_healthy }
+      answer: { condition: service_healthy }
+      notification: { condition: service_healthy }
+      report: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8501/_stcore/health')"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+volumes:
+  postgres_data:
+  qdrant_data:
+  redis_data:

@@ -1,0 +1,77 @@
+# Unit tests, one image per component. No API key is needed. They use
+# their own empty database and Redis, so your real data is never touched.
+# Example: docker compose -f docker-compose.test.yml run --rm --build answer
+name: course-assistant-tests
+
+services:
+  auth:
+    build:
+      context: services/auth
+      target: test
+      additional_contexts: { common: services/common }
+    environment:
+      TEST_DATABASE_URL: postgresql://test:test@test-db:5432/test
+    depends_on:
+      test-db: { condition: service_healthy }
+  retriever:
+    build: { context: services/retriever, target: test }
+    environment:
+      TEST_DATABASE_URL: postgresql://test:test@test-db:5432/test
+    depends_on:
+      test-db: { condition: service_healthy }
+  ingestion:
+    build:
+      context: services/ingestion
+      target: test
+      additional_contexts: { common: services/common }
+  answer:
+    build:
+      context: services/answer
+      target: test
+      additional_contexts: { common: services/common }
+  notification:
+    build:
+      context: services/notification
+      target: test
+      additional_contexts: { common: services/common }
+    environment:
+      TEST_DATABASE_URL: postgresql://test:test@test-db:5432/test
+      TEST_REDIS_URL: redis://test-redis:6379
+    depends_on:
+      test-db: { condition: service_healthy }
+      test-redis: { condition: service_healthy }
+  report:
+    build:
+      context: services/report
+      target: test
+      additional_contexts: { common: services/common }
+    environment:
+      TEST_DATABASE_URL: postgresql://test:test@test-db:5432/test
+    depends_on:
+      test-db: { condition: service_healthy }
+  web:
+    build: { context: web, target: test }
+  mcp-calendar:
+    build: { context: services/mcp-servers/calendar, target: test }
+  mcp-course-files:
+    build: { context: services/mcp-servers/course-files, target: test }
+
+  test-redis:
+    image: redis:7-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 1s
+      timeout: 3s
+      retries: 30
+
+  test-db:
+    image: pgvector/pgvector:pg17
+    environment: { POSTGRES_USER: test, POSTGRES_PASSWORD: test, POSTGRES_DB: test }
+    tmpfs: /var/lib/postgresql/data
+    volumes:
+      - ./infra/postgres/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U test -d test"]
+      interval: 1s
+      timeout: 3s
+      retries: 30

@@ -1,0 +1,85 @@
+openapi: 3.1.0
+info:
+  title: Report
+  version: 1.0.0
+  description: Usage report for instructors, built from events.
+servers: [{ url: "http://localhost:8006" }]
+security: [{ userToken: [] }]
+paths:
+  /reports/usage:
+    get:
+      operationId: getUsageReport
+      summary: Get the usage report (instructor only)
+      parameters:
+        - { name: from, in: query, description: First day included, schema: { type: string, format: date } }
+        - { name: to, in: query, description: Last day included, schema: { type: string, format: date } }
+        - { name: topic, in: query, schema: { type: string } }
+      responses:
+        "200":
+          description: The report
+          content: { application/json: { schema: { $ref: "#/components/schemas/UsageReport" } } }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "422": { $ref: "#/components/responses/Invalid" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+  /reports/usage/export:
+    get:
+      operationId: exportUsageReport
+      summary: Download the same report as a file (instructor only)
+      parameters:
+        - { name: from, in: query, description: First day included, schema: { type: string, format: date } }
+        - { name: to, in: query, description: Last day included, schema: { type: string, format: date } }
+        - { name: topic, in: query, schema: { type: string } }
+        - { name: format, in: query, required: true, schema: { type: string, enum: [pdf, xlsx] } }
+      responses:
+        "200":
+          description: The file
+          content:
+            application/pdf: {}
+            application/vnd.openxmlformats-officedocument.spreadsheetml.sheet: {}
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "422": { $ref: "#/components/responses/Invalid" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+components:
+  securitySchemes:
+    userToken: { type: http, scheme: bearer }
+  responses:
+    Unauthorized:
+      description: Missing or invalid credentials
+      content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+    Forbidden:
+      description: Your role may not do this
+      content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+    NotFound:
+      description: Not found
+      content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+    Invalid:
+      description: The input is not valid
+      content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+    Unavailable:
+      description: A component this one depends on is not responding
+      content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+  schemas:
+    Count:
+      type: object
+      required: [name, count]
+      properties:
+        name: { type: string }
+        count: { type: integer, minimum: 0 }
+    UsageReport:
+      type: object
+      required: [total_questions, not_found, helpful, not_helpful, by_topic, by_tool, by_day]
+      properties:
+        total_questions: { type: integer, minimum: 0 }
+        not_found: { type: integer, minimum: 0, description: Questions the materials did not cover }
+        helpful: { type: integer, minimum: 0 }
+        not_helpful: { type: integer, minimum: 0 }
+        by_topic: { type: array, items: { $ref: "#/components/schemas/Count" } }
+        by_tool: { type: array, items: { $ref: "#/components/schemas/Count" } }
+        by_day: { type: array, items: { $ref: "#/components/schemas/Count" } }
+    Error:
+      type: object
+      required: [detail]
+      properties:
+        detail: { description: "Text, or a list of validation problems" }

@@ -1,0 +1,107 @@
+openapi: 3.1.0
+info:
+  title: Auth
+  version: 1.0.0
+  description: Users, login and roles.
+servers: [{ url: "http://localhost:8001" }]
+paths:
+  /auth/register:
+    post:
+      operationId: register
+      summary: Create a student account
+      description: Always creates a student. The first instructor is created from the .env settings.
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: "#/components/schemas/NewUser" } } }
+      responses:
+        "201":
+          description: Account created
+          content: { application/json: { schema: { $ref: "#/components/schemas/User" } } }
+        "409":
+          description: This email is already registered
+          content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+        "422": { $ref: "#/components/responses/Invalid" }
+  /auth/login:
+    post:
+      operationId: login
+      summary: Exchange email and password for a token
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: "#/components/schemas/Credentials" } } }
+      responses:
+        "200":
+          description: Logged in
+          content: { application/json: { schema: { $ref: "#/components/schemas/Token" } } }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "422": { $ref: "#/components/responses/Invalid" }
+  /auth/logout:
+    post:
+      operationId: logout
+      summary: End the session this token belongs to
+      security: [{ userToken: [] }]
+      responses:
+        "204": { description: Logged out }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+  /auth/me:
+    get:
+      operationId: getCurrentUser
+      summary: Check a token and return its user
+      description: Other components call this to verify the token they were sent.
+      security: [{ userToken: [] }]
+      responses:
+        "200":
+          description: The token is valid
+          content: { application/json: { schema: { $ref: "#/components/schemas/User" } } }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+components:
+  securitySchemes:
+    userToken: { type: http, scheme: bearer }
+  responses:
+    Unauthorized:
+      description: Missing or invalid credentials
+      content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+    Forbidden:
+      description: Your role may not do this
+      content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+    NotFound:
+      description: Not found
+      content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+    Invalid:
+      description: The input is not valid
+      content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+    Unavailable:
+      description: A component this one depends on is not responding
+      content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+  schemas:
+    Credentials:
+      type: object
+      required: [email, password]
+      properties:
+        email: { type: string, format: email, maxLength: 254 }
+        password: { type: string, maxLength: 200 }
+    NewUser:
+      type: object
+      required: [email, password, full_name]
+      properties:
+        email: { type: string, format: email, maxLength: 254 }
+        password: { type: string, minLength: 8, maxLength: 200 }
+        full_name: { type: string, minLength: 1, maxLength: 200 }
+    User:
+      type: object
+      required: [id, email, full_name, role]
+      properties:
+        id: { type: string, format: uuid }
+        email: { type: string, format: email }
+        full_name: { type: string }
+        role: { type: string, enum: [student, instructor] }
+    Token:
+      type: object
+      required: [access_token, token_type]
+      properties:
+        access_token: { type: string }
+        token_type: { type: string, const: bearer }
+    Error:
+      type: object
+      required: [detail]
+      properties:
+        detail: { description: "Text, or a list of validation problems" }

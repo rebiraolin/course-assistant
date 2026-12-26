@@ -1,0 +1,92 @@
+openapi: 3.1.0
+info:
+  title: Answer
+  version: 1.0.0
+  description: Answers questions from the course materials, with sources.
+servers: [{ url: "http://localhost:8004" }]
+security: [{ userToken: [] }]
+paths:
+  /ask:
+    post:
+      operationId: ask
+      summary: Ask a question
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [question]
+              properties: { question: { type: string, minLength: 1, maxLength: 1000 } }
+      responses:
+        "200":
+          description: The answer, or a clear statement that the materials do not cover it
+          content: { application/json: { schema: { $ref: "#/components/schemas/Answer" } } }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "422": { $ref: "#/components/responses/Invalid" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+  /answers/{answer_id}/rating:
+    put:
+      operationId: rateAnswer
+      summary: Rate an answer you received
+      description: Rating again replaces the earlier rating.
+      parameters:
+        - { name: answer_id, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [rating]
+              properties: { rating: { type: string, enum: [helpful, not_helpful] } }
+      responses:
+        "204": { description: Saved }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "422": { $ref: "#/components/responses/Invalid" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+components:
+  securitySchemes:
+    userToken: { type: http, scheme: bearer }
+  responses:
+    Unauthorized:
+      description: Missing or invalid credentials
+      content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+    Forbidden:
+      description: Your role may not do this
+      content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+    NotFound:
+      description: Not found
+      content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+    Invalid:
+      description: The input is not valid
+      content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+    Unavailable:
+      description: A component this one depends on is not responding
+      content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+  schemas:
+    Answer:
+      type: object
+      required: [id, answer, found, sources, tools_used, model, retriever]
+      properties:
+        id: { type: string, format: uuid }
+        answer: { type: string }
+        found: { type: boolean, description: False when neither the materials nor a tool had the answer }
+        sources: { type: array, items: { $ref: "#/components/schemas/Source" } }
+        tools_used: { type: array, items: { type: string }, examples: [[get_events]] }
+        model: { type: string, description: Which language model answered }
+        retriever: { type: string, description: Which retriever backend was used }
+    Source:
+      type: object
+      required: [document_id, file_name, page, excerpt]
+      properties:
+        document_id: { type: string, format: uuid }
+        file_name: { type: string, examples: [Chapter 3.pdf] }
+        page: { type: integer, minimum: 1 }
+        excerpt: { type: string, description: "The whole passage, so the reader can check the answer" }
+    Error:
+      type: object
+      required: [detail]
+      properties:
+        detail: { description: "Text, or a list of validation problems" }

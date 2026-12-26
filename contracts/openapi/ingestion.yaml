@@ -1,0 +1,116 @@
+openapi: 3.1.0
+info:
+  title: Ingestion
+  version: 1.0.0
+  description: Accepts course PDFs, extracts their text and splits it into passages.
+servers: [{ url: "http://localhost:8002" }]
+paths:
+  /documents:
+    post:
+      operationId: uploadDocument
+      summary: Upload a course PDF (instructor only)
+      description: >
+        Returns at once with status "processing". When indexing ends, the event
+        document.ready or document.failed is published.
+      security: [{ userToken: [] }]
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file, topic]
+              properties:
+                file: { type: string, contentMediaType: application/pdf }
+                topic: { type: string, minLength: 1, examples: [Interfaces] }
+      responses:
+        "202":
+          description: Accepted for processing
+          content: { application/json: { schema: { $ref: "#/components/schemas/Document" } } }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "413":
+          description: The file is too large
+          content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+        "415":
+          description: The file is not a PDF
+          content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+        "422": { $ref: "#/components/responses/Invalid" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+    get:
+      operationId: listDocuments
+      summary: List course documents
+      security: [{ userToken: [] }, { internalKey: [] }]
+      parameters:
+        - { name: topic, in: query, schema: { type: string } }
+        - { name: status, in: query, schema: { $ref: "#/components/schemas/Status" } }
+      responses:
+        "200":
+          description: Newest first
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/Document" } }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+  /documents/{document_id}:
+    parameters:
+      - { name: document_id, in: path, required: true, schema: { type: string, format: uuid } }
+    get:
+      operationId: getDocument
+      summary: Get one document and its processing status
+      security: [{ userToken: [] }, { internalKey: [] }]
+      responses:
+        "200":
+          description: The document
+          content: { application/json: { schema: { $ref: "#/components/schemas/Document" } } }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+    delete:
+      operationId: deleteDocument
+      summary: Delete a document and its passages (instructor only)
+      security: [{ userToken: [] }]
+      responses:
+        "204": { description: Deleted }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+components:
+  securitySchemes:
+    userToken: { type: http, scheme: bearer }
+    internalKey: { type: apiKey, in: header, name: X-Internal-Key }
+  responses:
+    Unauthorized:
+      description: Missing or invalid credentials
+      content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+    Forbidden:
+      description: Your role may not do this
+      content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+    NotFound:
+      description: Not found
+      content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+    Invalid:
+      description: The input is not valid
+      content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+    Unavailable:
+      description: A component this one depends on is not responding
+      content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+  schemas:
+    Status: { type: string, enum: [processing, ready, failed] }
+    Document:
+      type: object
+      required: [id, file_name, topic, status, pages, error, uploaded_at]
+      properties:
+        id: { type: string, format: uuid }
+        file_name: { type: string, examples: [Chapter 3.pdf] }
+        topic: { type: string }
+        status: { $ref: "#/components/schemas/Status" }
+        pages: { type: [integer, "null"], description: Null until processed }
+        error: { type: [string, "null"], description: "Why it failed, e.g. a scanned PDF with no text" }
+        uploaded_at: { type: string, format: date-time }
+    Error:
+      type: object
+      required: [detail]
+      properties:
+        detail: { description: "Text, or a list of validation problems" }

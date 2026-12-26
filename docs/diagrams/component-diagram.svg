@@ -1,0 +1,148 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1840 960" width="1840" height="960" font-family="Segoe UI, Arial, sans-serif"><rect width="1840" height="960" fill="#ffffff"/><text x="40" y="40" font-size="22" text-anchor="start" font-weight="bold" fill="#1f2937">AI Course Assistant: component diagram</text>
+<rect x="40" y="80" width="1740" height="70" fill="#ffffff" stroke="#1f2937" stroke-width="1.5"/>
+<text x="910.0" y="111.0" font-size="15" text-anchor="middle" font-weight="normal" fill="#1f2937">«component»</text>
+<text x="910.0" y="133.0" font-size="19" text-anchor="middle" font-weight="bold" fill="#1f2937">Web app (Streamlit)</text>
+<rect x="40" y="290" width="190" height="90" fill="#ffffff" stroke="#1f2937" stroke-width="1.5"/>
+<text x="135.0" y="331.0" font-size="15" text-anchor="middle" font-weight="normal" fill="#1f2937">«component»</text>
+<text x="135.0" y="353.0" font-size="19" text-anchor="middle" font-weight="bold" fill="#1f2937">Auth</text>
+<rect x="320" y="290" width="300" height="90" fill="#ffffff" stroke="#1f2937" stroke-width="1.5"/>
+<text x="470.0" y="331.0" font-size="15" text-anchor="middle" font-weight="normal" fill="#1f2937">«component»</text>
+<text x="470.0" y="353.0" font-size="19" text-anchor="middle" font-weight="bold" fill="#1f2937">Ingestion</text>
+<rect x="700" y="290" width="420" height="90" fill="#ffffff" stroke="#1f2937" stroke-width="1.5"/>
+<text x="910.0" y="331.0" font-size="15" text-anchor="middle" font-weight="normal" fill="#1f2937">«component»</text>
+<text x="910.0" y="353.0" font-size="19" text-anchor="middle" font-weight="bold" fill="#1f2937">Answer</text>
+<rect x="1260" y="290" width="190" height="90" fill="#ffffff" stroke="#1f2937" stroke-width="1.5"/>
+<text x="1355.0" y="331.0" font-size="15" text-anchor="middle" font-weight="normal" fill="#1f2937">«component»</text>
+<text x="1355.0" y="353.0" font-size="19" text-anchor="middle" font-weight="bold" fill="#1f2937">Report</text>
+<rect x="1590" y="290" width="190" height="90" fill="#ffffff" stroke="#1f2937" stroke-width="1.5"/>
+<text x="1685.0" y="331.0" font-size="15" text-anchor="middle" font-weight="normal" fill="#1f2937">«component»</text>
+<text x="1685.0" y="353.0" font-size="19" text-anchor="middle" font-weight="bold" fill="#1f2937">Notification</text>
+<rect x="560" y="560" width="190" height="80" fill="#ffffff" stroke="#1f2937" stroke-width="1.5"/>
+<text x="655.0" y="596.0" font-size="15" text-anchor="middle" font-weight="normal" fill="#1f2937">«component»</text>
+<text x="655.0" y="618.0" font-size="19" text-anchor="middle" font-weight="bold" fill="#1f2937">Retriever</text>
+<rect x="790" y="560" width="180" height="80" fill="#ffffff" stroke="#1f2937" stroke-width="1.5"/>
+<text x="880.0" y="596.0" font-size="15" text-anchor="middle" font-weight="normal" fill="#1f2937">«component»</text>
+<text x="880.0" y="618.0" font-size="19" text-anchor="middle" font-weight="bold" fill="#1f2937">LLM adapter</text>
+<rect x="1010" y="540" width="420" height="160" fill="#ffffff" stroke="#1f2937" stroke-width="1.5"/>
+<text x="1220.0" y="562" font-size="15" text-anchor="middle" font-weight="normal" fill="#1f2937">«component»</text>
+<text x="1220.0" y="584" font-size="19" text-anchor="middle" font-weight="bold" fill="#1f2937">MCP tool servers</text>
+<rect x="1030" y="610" width="180" height="70" fill="#ffffff" stroke="#1f2937" stroke-width="1.5"/>
+<text x="1120.0" y="641.0" font-size="15" text-anchor="middle" font-weight="normal" fill="#1f2937">«component»</text>
+<text x="1120.0" y="663.0" font-size="19" text-anchor="middle" font-weight="bold" fill="#1f2937">Calendar</text>
+<rect x="1230" y="610" width="180" height="70" fill="#ffffff" stroke="#1f2937" stroke-width="1.5"/>
+<text x="1320.0" y="641.0" font-size="15" text-anchor="middle" font-weight="normal" fill="#1f2937">«component»</text>
+<text x="1320.0" y="663.0" font-size="19" text-anchor="middle" font-weight="bold" fill="#1f2937">Course files</text>
+<rect x="270" y="560" width="170" height="80" fill="#eef2f7" stroke="#1f2937" stroke-width="1.5"/>
+<text x="355.0" y="596.0" font-size="15" text-anchor="middle" font-weight="normal" fill="#1f2937">«reused»</text>
+<text x="355.0" y="618.0" font-size="19" text-anchor="middle" font-weight="bold" fill="#1f2937">FastEmbed</text>
+<rect x="500" y="800" width="150" height="80" fill="#eef2f7" stroke="#1f2937" stroke-width="1.5"/>
+<text x="575.0" y="836.0" font-size="15" text-anchor="middle" font-weight="normal" fill="#1f2937">«reused»</text>
+<text x="575.0" y="858.0" font-size="19" text-anchor="middle" font-weight="bold" fill="#1f2937">Qdrant</text>
+<rect x="690" y="800" width="150" height="80" fill="#eef2f7" stroke="#1f2937" stroke-width="1.5"/>
+<text x="765.0" y="836.0" font-size="15" text-anchor="middle" font-weight="normal" fill="#1f2937">«reused»</text>
+<text x="765.0" y="858.0" font-size="19" text-anchor="middle" font-weight="bold" fill="#1f2937">pgvector</text>
+<rect x="870" y="800" width="260" height="80" fill="#eef2f7" stroke="#1f2937" stroke-width="1.5"/>
+<text x="1000.0" y="836.0" font-size="15" text-anchor="middle" font-weight="normal" fill="#1f2937">«reused»</text>
+<text x="1000.0" y="858.0" font-size="19" text-anchor="middle" font-weight="bold" fill="#1f2937">Groq / Ollama / Mistral</text>
+<line x1="135" y1="150" x2="135" y2="208.0" stroke="#1f2937" stroke-width="1.5"/>
+<path d="M 123 220.0 A 12 12 0 0 1 147 220.0" fill="none" stroke="#1f2937" stroke-width="1.5"/>
+<circle cx="135" cy="220.0" r="7" fill="#ffffff" stroke="#1f2937" stroke-width="1.5"/>
+<line x1="135" y1="227.0" x2="135" y2="290" stroke="#1f2937" stroke-width="1.5"/>
+<text x="153" y="225.0" font-size="17" text-anchor="start" font-weight="normal" fill="#1f2937">ILogin</text>
+<line x1="470" y1="150" x2="470" y2="208.0" stroke="#1f2937" stroke-width="1.5"/>
+<path d="M 458 220.0 A 12 12 0 0 1 482 220.0" fill="none" stroke="#1f2937" stroke-width="1.5"/>
+<circle cx="470" cy="220.0" r="7" fill="#ffffff" stroke="#1f2937" stroke-width="1.5"/>
+<line x1="470" y1="227.0" x2="470" y2="290" stroke="#1f2937" stroke-width="1.5"/>
+<text x="488" y="225.0" font-size="17" text-anchor="start" font-weight="normal" fill="#1f2937">IDocuments</text>
+<line x1="910" y1="150" x2="910" y2="208.0" stroke="#1f2937" stroke-width="1.5"/>
+<path d="M 898 220.0 A 12 12 0 0 1 922 220.0" fill="none" stroke="#1f2937" stroke-width="1.5"/>
+<circle cx="910" cy="220.0" r="7" fill="#ffffff" stroke="#1f2937" stroke-width="1.5"/>
+<line x1="910" y1="227.0" x2="910" y2="290" stroke="#1f2937" stroke-width="1.5"/>
+<text x="928" y="225.0" font-size="17" text-anchor="start" font-weight="normal" fill="#1f2937">IAsk</text>
+<line x1="1355" y1="150" x2="1355" y2="208.0" stroke="#1f2937" stroke-width="1.5"/>
+<path d="M 1343 220.0 A 12 12 0 0 1 1367 220.0" fill="none" stroke="#1f2937" stroke-width="1.5"/>
+<circle cx="1355" cy="220.0" r="7" fill="#ffffff" stroke="#1f2937" stroke-width="1.5"/>
+<line x1="1355" y1="227.0" x2="1355" y2="290" stroke="#1f2937" stroke-width="1.5"/>
+<text x="1373" y="225.0" font-size="17" text-anchor="start" font-weight="normal" fill="#1f2937">IUsageReport</text>
+<line x1="1685" y1="150" x2="1685" y2="208.0" stroke="#1f2937" stroke-width="1.5"/>
+<path d="M 1673 220.0 A 12 12 0 0 1 1697 220.0" fill="none" stroke="#1f2937" stroke-width="1.5"/>
+<circle cx="1685" cy="220.0" r="7" fill="#ffffff" stroke="#1f2937" stroke-width="1.5"/>
+<line x1="1685" y1="227.0" x2="1685" y2="290" stroke="#1f2937" stroke-width="1.5"/>
+<text x="1703" y="225.0" font-size="17" text-anchor="start" font-weight="normal" fill="#1f2937">IAlerts</text>
+<line x1="590" y1="380" x2="590" y2="458.0" stroke="#1f2937" stroke-width="1.5"/>
+<path d="M 578 470.0 A 12 12 0 0 1 602 470.0" fill="none" stroke="#1f2937" stroke-width="1.5"/>
+<circle cx="590" cy="470.0" r="7" fill="#ffffff" stroke="#1f2937" stroke-width="1.5"/>
+<line x1="590" y1="477.0" x2="590" y2="560" stroke="#1f2937" stroke-width="1.5"/>
+<text x="608" y="475.0" font-size="17" text-anchor="start" font-weight="normal" fill="#1f2937">IIndex</text>
+<line x1="730" y1="380" x2="730" y2="458.0" stroke="#1f2937" stroke-width="1.5"/>
+<path d="M 718 470.0 A 12 12 0 0 1 742 470.0" fill="none" stroke="#1f2937" stroke-width="1.5"/>
+<circle cx="730" cy="470.0" r="7" fill="#ffffff" stroke="#1f2937" stroke-width="1.5"/>
+<line x1="730" y1="477.0" x2="730" y2="560" stroke="#1f2937" stroke-width="1.5"/>
+<text x="748" y="475.0" font-size="17" text-anchor="start" font-weight="normal" fill="#1f2937">ISearch</text>
+<line x1="880" y1="380" x2="880" y2="458.0" stroke="#1f2937" stroke-width="1.5"/>
+<path d="M 868 470.0 A 12 12 0 0 1 892 470.0" fill="none" stroke="#1f2937" stroke-width="1.5"/>
+<circle cx="880" cy="470.0" r="7" fill="#ffffff" stroke="#1f2937" stroke-width="1.5"/>
+<line x1="880" y1="477.0" x2="880" y2="560" stroke="#1f2937" stroke-width="1.5"/>
+<text x="898" y="475.0" font-size="17" text-anchor="start" font-weight="normal" fill="#1f2937">ILanguageModel</text>
+<line x1="1060" y1="380" x2="1060" y2="448.0" stroke="#1f2937" stroke-width="1.5"/>
+<path d="M 1048 460.0 A 12 12 0 0 1 1072 460.0" fill="none" stroke="#1f2937" stroke-width="1.5"/>
+<circle cx="1060" cy="460.0" r="7" fill="#ffffff" stroke="#1f2937" stroke-width="1.5"/>
+<line x1="1060" y1="467.0" x2="1060" y2="540" stroke="#1f2937" stroke-width="1.5"/>
+<text x="1078" y="465.0" font-size="17" text-anchor="start" font-weight="normal" fill="#1f2937">IMcpTools</text>
+<line x1="590" y1="640" x2="590" y2="708.0" stroke="#1f2937" stroke-width="1.5"/>
+<path d="M 578 720.0 A 12 12 0 0 1 602 720.0" fill="none" stroke="#1f2937" stroke-width="1.5"/>
+<circle cx="590" cy="720.0" r="7" fill="#ffffff" stroke="#1f2937" stroke-width="1.5"/>
+<line x1="590" y1="727.0" x2="590" y2="800" stroke="#1f2937" stroke-width="1.5"/>
+<text x="608" y="725.0" font-size="17" text-anchor="start" font-weight="normal" fill="#1f2937">IVectorStore</text>
+<line x1="742" y1="640" x2="742" y2="708.0" stroke="#1f2937" stroke-width="1.5"/>
+<path d="M 730 720.0 A 12 12 0 0 1 754 720.0" fill="none" stroke="#1f2937" stroke-width="1.5"/>
+<circle cx="742" cy="720.0" r="7" fill="#ffffff" stroke="#1f2937" stroke-width="1.5"/>
+<line x1="742" y1="727.0" x2="742" y2="800" stroke="#1f2937" stroke-width="1.5"/>
+<text x="760" y="725.0" font-size="17" text-anchor="start" font-weight="normal" fill="#1f2937">IVectorStore</text>
+<line x1="925" y1="640" x2="925" y2="708.0" stroke="#1f2937" stroke-width="1.5"/>
+<path d="M 913 720.0 A 12 12 0 0 1 937 720.0" fill="none" stroke="#1f2937" stroke-width="1.5"/>
+<circle cx="925" cy="720.0" r="7" fill="#ffffff" stroke="#1f2937" stroke-width="1.5"/>
+<line x1="925" y1="727.0" x2="925" y2="800" stroke="#1f2937" stroke-width="1.5"/>
+<text x="943" y="725.0" font-size="17" text-anchor="start" font-weight="normal" fill="#1f2937">IChatApi</text>
+<line x1="1120" y1="335" x2="1183" y2="335" stroke="#1f2937" stroke-width="1.5"/>
+<circle cx="1190" cy="335" r="7" fill="#ffffff" stroke="#1f2937" stroke-width="1.5"/>
+<path d="M 1190 323 A 12 12 0 0 1 1190 347" fill="none" stroke="#1f2937" stroke-width="1.5"/>
+<line x1="1202" y1="335" x2="1260" y2="335" stroke="#1f2937" stroke-width="1.5"/>
+<text x="1190" y="312" font-size="17" text-anchor="middle" font-weight="normal" fill="#1f2937">QuestionEvents</text>
+<line x1="440" y1="600" x2="493" y2="600" stroke="#1f2937" stroke-width="1.5"/>
+<circle cx="500" cy="600" r="7" fill="#ffffff" stroke="#1f2937" stroke-width="1.5"/>
+<path d="M 500 588 A 12 12 0 0 1 500 612" fill="none" stroke="#1f2937" stroke-width="1.5"/>
+<line x1="512" y1="600" x2="560" y2="600" stroke="#1f2937" stroke-width="1.5"/>
+<text x="500" y="577" font-size="17" text-anchor="middle" font-weight="normal" fill="#1f2937">IEmbedding</text>
+<line x1="135" y1="380" x2="135" y2="410" stroke="#1f2937" stroke-width="1.5"/>
+<circle cx="135" cy="417" r="7" fill="#ffffff" stroke="#1f2937" stroke-width="1.5"/>
+<text x="151" y="424" font-size="17" text-anchor="start" font-weight="normal" fill="#1f2937">ITokenCheck</text>
+<line x1="340" y1="380" x2="340" y2="410" stroke="#1f2937" stroke-width="1.5"/>
+<path d="M 328 422 A 12 12 0 0 1 352 422" fill="none" stroke="#1f2937" stroke-width="1.5"/>
+<text x="356" y="424" font-size="17" text-anchor="start" font-weight="normal" fill="#1f2937">ITokenCheck</text>
+<line x1="480" y1="380" x2="480" y2="410" stroke="#1f2937" stroke-width="1.5"/>
+<circle cx="480" cy="417" r="7" fill="#ffffff" stroke="#1f2937" stroke-width="1.5"/>
+<text x="480" y="446" font-size="17" text-anchor="middle" font-weight="normal" fill="#1f2937">DocumentEvents</text>
+<line x1="1095" y1="380" x2="1095" y2="410" stroke="#1f2937" stroke-width="1.5"/>
+<path d="M 1083 422 A 12 12 0 0 1 1107 422" fill="none" stroke="#1f2937" stroke-width="1.5"/>
+<text x="1111" y="424" font-size="17" text-anchor="start" font-weight="normal" fill="#1f2937">ITokenCheck</text>
+<line x1="1300" y1="380" x2="1300" y2="410" stroke="#1f2937" stroke-width="1.5"/>
+<path d="M 1288 422 A 12 12 0 0 1 1312 422" fill="none" stroke="#1f2937" stroke-width="1.5"/>
+<text x="1316" y="424" font-size="17" text-anchor="start" font-weight="normal" fill="#1f2937">ITokenCheck</text>
+<line x1="1602" y1="380" x2="1602" y2="410" stroke="#1f2937" stroke-width="1.5"/>
+<path d="M 1590 422 A 12 12 0 0 1 1614 422" fill="none" stroke="#1f2937" stroke-width="1.5"/>
+<text x="1618" y="424" font-size="17" text-anchor="start" font-weight="normal" fill="#1f2937">ITokenCheck</text>
+<line x1="1748" y1="380" x2="1748" y2="410" stroke="#1f2937" stroke-width="1.5"/>
+<path d="M 1736 422 A 12 12 0 0 1 1760 422" fill="none" stroke="#1f2937" stroke-width="1.5"/>
+<text x="1748" y="446" font-size="17" text-anchor="middle" font-weight="normal" fill="#1f2937">DocumentEvents</text>
+<line x1="1320" y1="680" x2="1320" y2="710" stroke="#1f2937" stroke-width="1.5"/>
+<path d="M 1308 722 A 12 12 0 0 1 1332 722" fill="none" stroke="#1f2937" stroke-width="1.5"/>
+<text x="1336" y="724" font-size="17" text-anchor="start" font-weight="normal" fill="#1f2937">IDocuments</text>
+<text x="1180" y="785" font-size="19" text-anchor="start" font-weight="bold" fill="#1f2937">How to read this</text>
+<circle cx="1192" cy="812" r="7" fill="#ffffff" stroke="#1f2937" stroke-width="1.5"/>
+<text x="1215" y="818" font-size="17" text-anchor="start" font-weight="normal" fill="#1f2937">Ball: an interface the component provides</text>
+<path d="M 1180 846 A 12 12 0 0 1 1204 846" fill="none" stroke="#1f2937" stroke-width="1.5"/>
+<text x="1215" y="848" font-size="17" text-anchor="start" font-weight="normal" fill="#1f2937">Socket: an interface the component requires</text>
+<text x="1180" y="878" font-size="17" text-anchor="start" font-weight="normal" fill="#1f2937">Ball and socket with the same name are connected.</text>
+<text x="1180" y="904" font-size="17" text-anchor="start" font-weight="normal" fill="#1f2937">Events travel through Redis. Auth, Ingestion, Answer, Report</text>
+<text x="1180" y="930" font-size="17" text-anchor="start" font-weight="normal" fill="#1f2937">and Notification store their data in PostgreSQL (both reused).</text></svg>

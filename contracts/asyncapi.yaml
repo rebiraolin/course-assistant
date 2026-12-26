@@ -1,0 +1,130 @@
+asyncapi: 3.0.0
+info:
+  title: Course Assistant events
+  version: 1.0.0
+  description: >
+    Events travel through Redis Streams, one stream per event type. Each entry
+    has a single field, "event", holding the JSON below. Each consuming
+    component has its own consumer group, so each receives every event.
+defaultContentType: application/json
+servers:
+  local: { host: "localhost:6379", protocol: redis }
+channels:
+  documentReady:
+    address: document.ready
+    messages: { documentReady: { $ref: "#/components/messages/DocumentReady" } }
+  documentFailed:
+    address: document.failed
+    messages: { documentFailed: { $ref: "#/components/messages/DocumentFailed" } }
+  questionAnswered:
+    address: question.answered
+    messages: { questionAnswered: { $ref: "#/components/messages/QuestionAnswered" } }
+  answerRated:
+    address: answer.rated
+    messages: { answerRated: { $ref: "#/components/messages/AnswerRated" } }
+operations:
+  ingestionPublishesReady:
+    action: send
+    channel: { $ref: "#/channels/documentReady" }
+    summary: Ingestion, after a document is indexed
+  ingestionPublishesFailed:
+    action: send
+    channel: { $ref: "#/channels/documentFailed" }
+    summary: Ingestion, when a document cannot be processed
+  answerPublishesAnswered:
+    action: send
+    channel: { $ref: "#/channels/questionAnswered" }
+    summary: Answer, after every question
+  answerPublishesRated:
+    action: send
+    channel: { $ref: "#/channels/answerRated" }
+    summary: Answer, when a user rates an answer
+  notificationReceivesReady:
+    action: receive
+    channel: { $ref: "#/channels/documentReady" }
+    summary: Notification alerts all users
+  notificationReceivesFailed:
+    action: receive
+    channel: { $ref: "#/channels/documentFailed" }
+    summary: Notification alerts the uploader only
+  reportReceivesAnswered:
+    action: receive
+    channel: { $ref: "#/channels/questionAnswered" }
+    summary: Report stores it for the usage report
+  reportReceivesRated:
+    action: receive
+    channel: { $ref: "#/channels/answerRated" }
+    summary: Report updates the rating
+components:
+  messages:
+    DocumentReady:
+      payload:
+        allOf:
+          - $ref: "#/components/schemas/Envelope"
+          - type: object
+            properties:
+              type: { const: document.ready }
+              data:
+                type: object
+                required: [document_id, file_name, topic, pages, uploaded_by]
+                properties:
+                  document_id: { type: string, format: uuid }
+                  file_name: { type: string }
+                  topic: { type: string }
+                  pages: { type: integer, minimum: 1 }
+                  uploaded_by: { type: string, format: uuid }
+    DocumentFailed:
+      payload:
+        allOf:
+          - $ref: "#/components/schemas/Envelope"
+          - type: object
+            properties:
+              type: { const: document.failed }
+              data:
+                type: object
+                required: [document_id, file_name, uploaded_by, reason]
+                properties:
+                  document_id: { type: string, format: uuid }
+                  file_name: { type: string }
+                  uploaded_by: { type: string, format: uuid }
+                  reason: { type: string }
+    QuestionAnswered:
+      payload:
+        allOf:
+          - $ref: "#/components/schemas/Envelope"
+          - type: object
+            properties:
+              type: { const: question.answered }
+              data:
+                type: object
+                description: Leaves out the question text and the user, because the report does not need them.
+                required: [answer_id, topic, found, tools_used, model, retriever]
+                properties:
+                  answer_id: { type: string, format: uuid }
+                  topic: { type: [string, "null"], description: Topic of the first cited source; null if none }
+                  found: { type: boolean }
+                  tools_used: { type: array, items: { type: string } }
+                  model: { type: string }
+                  retriever: { type: string }
+    AnswerRated:
+      payload:
+        allOf:
+          - $ref: "#/components/schemas/Envelope"
+          - type: object
+            properties:
+              type: { const: answer.rated }
+              data:
+                type: object
+                required: [answer_id, rating]
+                properties:
+                  answer_id: { type: string, format: uuid }
+                  rating: { type: string, enum: [helpful, not_helpful] }
+  schemas:
+    Envelope:
+      type: object
+      required: [event_id, type, occurred_at, data]
+      properties:
+        event_id: { type: string, format: uuid }
+        type: { type: string }
+        occurred_at: { type: string, format: date-time }
+        data: { type: object }
