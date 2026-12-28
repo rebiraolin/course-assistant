@@ -1,0 +1,8 @@
+[
+  {"title": "Component models lecture", "kind": "lecture", "date": "2027-01-11", "location": "Block 57, Room 204"},
+  {"title": "Interface design assignment", "kind": "assignment", "date": "2027-01-18", "location": "Online"},
+  {"title": "Mid exam", "kind": "exam", "date": "2027-01-29", "location": "Block 57, Room 101"},
+  {"title": "Component testing lecture", "kind": "lecture", "date": "2027-02-08", "location": "Block 57, Room 204"},
+  {"title": "Integration assignment", "kind": "assignment", "date": "2027-02-19", "location": "Online"},
+  {"title": "Final exam", "kind": "exam", "date": "2027-03-12", "location": "Block 57, Room 101"}
+]
